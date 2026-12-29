@@ -493,6 +493,7 @@ export default function KlusDetailPage({ params }: { params: { id: string } }) {
   return (
     <AppShell>
       <div className="p-4 md:p-8 page-enter">
+        <a href={'/meldingen?project='+id} className="btn btn-sm mb-3">Aanvragen en goedkeuringen</a>
         {/* Header */}
         <div className="flex items-center gap-3 mb-5">
           <button className="btn btn-ghost btn-sm" onClick={() => router.push('/klussen')}><ArrowLeft size={14} /></button>
