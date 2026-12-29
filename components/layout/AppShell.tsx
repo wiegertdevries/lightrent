@@ -6,7 +6,7 @@ import { supabase } from '@/lib/supabase'
 import {
   LayoutDashboard, Calendar, Wrench, Truck, Zap,
   CalendarClock, Users, FileText, Receipt, Flame,
-  ClipboardList, Shield, LogOut, User, Menu, X, UserCheck
+  ClipboardList, Bell, Shield, LogOut, User, Menu, X, UserCheck
 } from 'lucide-react'
 import clsx from 'clsx'
 import type { Profiel } from '@/lib/types'
@@ -14,6 +14,7 @@ import type { Profiel } from '@/lib/types'
 const NAV = [
   { label: 'Dashboard',   href: '/',          icon: LayoutDashboard, section: null },
   { label: 'Agenda',      href: '/planning',   icon: Calendar,        section: null },
+  { label: 'Meldingen', href: '/meldingen', icon: Bell, section: null },
   { label: 'Paklijst',    href: '/paklijst',   icon: ClipboardList,   section: null },
   { label: 'Gear',        href: '/gear',       icon: Wrench,          section: 'Inventaris' },
   { label: 'Transport',   href: '/transport',  icon: Truck,           section: 'Inventaris' },

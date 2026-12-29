@@ -1,0 +1,16 @@
+{
+  "name": "LightRent",
+  "short_name": "LightRent",
+  "display": "standalone",
+  "start_url": "/meldingen",
+  "scope": "/",
+  "theme_color": "#111827",
+  "background_color": "#ffffff",
+  "icons": [
+    {
+      "src": "/lr.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

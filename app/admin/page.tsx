@@ -74,6 +74,7 @@ export default function AdminPage() {
   return (
     <AppShell>
       <div className="p-8 page-enter">
+        {isAdmin && <a className="btn btn-sm mb-3" href="/meldingen?beheer=1">Meldingen beheren</a>}
         <PageHeader title="Admin" subtitle="Gebruikersbeheer, audit log en instellingen"
           actions={
             <div className="flex gap-2">

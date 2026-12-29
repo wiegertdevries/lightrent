@@ -1,0 +1,32 @@
+name: Aanvragen
+on:
+  pull_request:
+    paths: ['supabase/migrations/006*', 'tests/**', 'app/api/meldingen/**', '.github/workflows/aanvragen.yml']
+permissions:
+  contents: read
+jobs:
+  database:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: localtest
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: psql -v ON_ERROR_STOP=1 postgresql://postgres:localtest@localhost/postgres -f tests/notifications.sql
+  route:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - run: npm run test:notifications
