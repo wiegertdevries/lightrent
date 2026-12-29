@@ -87,14 +87,17 @@ export async function POST(req:Request) {
       read(result)
     } else if(b.action==='decide'){
       const r=read(await db.from('lr_requests').select('*').eq('owner_id',id).eq('project',b.project).eq('state','Open').eq('revision',b.revision).maybeSingle())
+      if(!a.label) return fail('Je eigenaarskoppeling is vervallen.',403)
       if(!r) return fail('Aanvraag gewijzigd. Vernieuw eerst de pagina.',409)
+      if(!Array.isArray(b.accepted) || b.accepted.some((key:any)=>!Object.hasOwn(r.items,key))) return fail('Ongeldige selectie.')
       const all=Object.keys(r.items)
       const accepted=all.filter(k=>Array.isArray(b.accepted)&&b.accepted.includes(k))
       const state=!accepted.length?'Geweigerd':accepted.length===all.length?'Geaccepteerd':'Aangepast'
       const updated=read(await db.from('lr_requests').update({accepted,state,note:String(b.note||'').trim().slice(0,500),changed:new Date().toISOString()})
         .eq('owner_id',id).eq('project',r.project).eq('revision',r.revision).eq('state','Open').select('project'))
       if(!updated.length) return fail('Deze versie is verlopen.',409)
-    } else if(b.action==='push'){
+    } else if(!a.id) return fail('Laat de beheerder eerst je account instellen.',403)
+    else if(b.action==='push'){
       if(b.on===true){
         if(!a.allow_push || !env.VAPID_PRIVATE_KEY) return fail('Push is niet beschikbaar.',403)
         const d=b.device
@@ -121,7 +124,9 @@ export async function POST(req:Request) {
         if(a.sent_at && Date.now()-Date.parse(a.sent_at)<60000) return fail('Wacht een minuut voordat je een nieuwe code aanvraagt.')
         const code=String(randomInt(100000,1000000))
         const token=digest(id+address+code)
-        await save({pending:address,token,sent_at:new Date().toISOString(),attempts:0})
+        const guard=accounts().update({pending:address,token,sent_at:new Date().toISOString(),attempts:0}).eq('id',id)
+        const sent=read(await (a.sent_at?guard.eq('sent_at',a.sent_at):guard.is('sent_at',null)).select('id'))
+        if(!sent.length) return fail('Er is al een code aangevraagd.',429)
         await email(address,'Bevestig je LightRent-adres','Je code is '+code+'. Deze is tien minuten geldig. Geen aanvraag gedaan? Negeer deze mail.',token)
         return reply({message:'Controleer je e-mail en vul de code in.'})
       }
