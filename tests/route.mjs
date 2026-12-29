@@ -16,6 +16,7 @@ const dbStub={
  }
 }
 // Replace network adapters only. The handler itself is loaded from the project.
+import * as crypto from 'node:crypto'
 import ts from 'typescript'
 import {readFileSync} from 'node:fs'
 const source=readFileSync('app/api/meldingen/route.ts','utf8')
@@ -23,6 +24,7 @@ const js=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.Common
 const handlers={}
 const adapter=name=>{
  if(name==='@supabase/supabase-js') return {createClient:()=>dbStub}
+ if(name==='node:crypto') return crypto
  if(name==='web-push') return {}
  throw Error('Unexpected dependency '+name)
 }
