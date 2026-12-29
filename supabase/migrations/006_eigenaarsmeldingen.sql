@@ -32,12 +32,12 @@ do $$ declare t text; begin
  end loop;
 end $$;
 
-create function public.lr_creator() returns trigger language plpgsql set search_path=pg_catalog,public as $
+create function public.lr_creator() returns trigger language plpgsql set search_path=pg_catalog,public as $$
 begin
  if tg_op='INSERT' then new.aangemaakt_door:=coalesce(auth.uid(),new.aangemaakt_door);
  else new.aangemaakt_door:=old.aangemaakt_door; new.aangemaakt_door_naam:=old.aangemaakt_door_naam; end if;
  return new;
-end $;
+end $$;
 create trigger lr_creator before insert or update on public.klussen for each row execute function public.lr_creator();
 
 -- Snapshot everything in the same transaction, including deletion and the last item removed.
@@ -68,7 +68,7 @@ begin
  )
  select a.*,coalesce(jsonb_object_agg(s.code,s.naam) filter(where s.code is not null),'{}') basket
  from public.lr_accounts a left join assets s on a.label=s.eigenaar and not gone
- where a.label is not null group by a.id
+ where a.label is not null or exists(select 1 from public.lr_requests prev where prev.project=pid and prev.owner_id=a.id) group by a.id
  loop
  select * into prior from public.lr_requests where project=pid and owner_id=r.id;
  if r.basket='{}' and (prior.project is null or prior.state in ('Ingetrokken','Verwijderd')) then continue; end if;
