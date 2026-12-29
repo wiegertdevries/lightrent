@@ -4,8 +4,9 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "node tests/database.mjs && next build",
-    "start": "next start"
+    "build": "next build",
+    "start": "next start",
+    "test:db": "node tests/database.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.39.0",

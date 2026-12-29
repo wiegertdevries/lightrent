@@ -1,5 +1,6 @@
 name: Aanvragen
 on:
+  pull_request:
   push:
     paths: ['supabase/migrations/006*', 'tests/notifications.sql', '.github/workflows/aanvragen.yml']
 permissions:
